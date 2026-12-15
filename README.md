@@ -27,17 +27,19 @@ The original skill generates polished standalone HTML pages. We wanted:
 claude skill add https://github.com/mzdz/diagram-design-ed.git
 ```
 
+This installs the skill as `diagram-design-ed`, avoiding a name clash with the original `cathrynlavery/diagram-design`.
+
 Or clone into your project's `.claude/skills/` directory:
 
 ```bash
 cd .claude/skills
-git clone https://github.com/mzdz/diagram-design-ed.git diagram-design
+git clone https://github.com/mzdz/diagram-design-ed.git
 ```
 
 ## Usage
 
 1. Make sure the `excalidraw` MCP server / `excalidraw-skill` is available.
-2. Load both `diagram-design` and `excalidraw-skill`.
+2. Load both `diagram-design-ed` and `excalidraw-skill`.
 3. Describe the diagram you need; the skill selects a visual type and semantic pattern, then uses Excalidraw tools to draw it.
 
 Entry points from the original skill are preserved:

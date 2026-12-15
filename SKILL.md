@@ -1,5 +1,5 @@
 ---
-name: diagram-design
+name: diagram-design-ed
 description: Create branded architecture, architecture delta, IT current-state, flowchart, sequence, state machine, ER/data model, timeline, swimlane, quadrant, radar/spider, polar chart, loop/flywheel, nested, tree, org chart, layer stack, Venn, pyramid/funnel, heatmap, Gantt, high-level, process, medallion, data flow, DP integration, DP security matrix, Sankey, fishbone, Wardley map, kanban, user journey, service blueprint, deployment, dependency graph, UML class, story map, or database schema diagrams ON AN EXCALIDRAW CANVAS (output .excalidraw via the excalidraw MCP server, optional PNG/SVG export), with Mermaid and .excalidraw import. Fork of cathrynlavery/diagram-design (MIT) retargeted from HTML/SVG to Excalidraw.
 license: MIT
 metadata:
