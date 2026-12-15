@@ -2,102 +2,9 @@
 
 A fork of [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design) that produces diagrams on a **live Excalidraw canvas** instead of self-contained HTML/SVG.
 
-The design methodology (type selection, visual philosophy, complexity budgets, taste gate) is kept intact. Only the production medium changed: from static HTML/SVG to the `excalidraw` MCP server and `.excalidraw` files.
+## Quick install
 
-## Why this fork
-
-The original skill generates polished standalone HTML pages. We wanted:
-
-- Editable deliverables (`.excalidraw`) that humans can refine by hand.
-- Direct use of the Excalidraw MCP server for element CRUD, batching, and export.
-- PNG/SVG snapshots only when explicitly asked.
-
-## What changed
-
-| Original | This fork |
-|---|---|
-| HTML/SVG output | `.excalidraw` canvas + optional PNG/SVG |
-| Self-contained page | Collaboration-friendly Excalidraw scene |
-| SVG primitives | Excalidraw rectangles, arrows, text, zones |
-| Type reference SVG snippets | Layout intent only; redraw with Excalidraw elements |
-
-## Prerequisites
-
-Before this skill works, you need **Claude Code**, **an Excalidraw MCP server**, and a way to drive the canvas mechanics.
-
-### 1. Claude Code with skill support
-
-Make sure you are using a Claude Code version that supports project skills (`.claude/skills/`).
-
-### 2. An Excalidraw MCP server
-
-This is the actual canvas backend. The skill itself does not draw; it tells the MCP server what to draw.
-
-| Flavor | Repository / install | Notes |
-|---|---|---|
-| Official app-style | [`excalidraw/excalidraw-mcp`](https://github.com/excalidraw/excalidraw-mcp) | Streams diagrams into the chat client. Can use remotely at `https://mcp.excalidraw.com` or install locally. |
-| Local canvas (community) | [`yctimlin/mcp_excalidraw`](https://github.com/yctimlin/mcp_excalidraw) or `npm install -g mcp-excalidraw-server` | Runs a canvas at `http://127.0.0.1:3000`; matches the workflow described in `SKILL.md`. |
-
-#### Register the MCP server in Claude Code
-
-Add it to your `.mcp.json` (project-level) or user MCP config. Example for the local npm package on Windows:
-
-```json
-{
-  "mcpServers": {
-    "excalidraw": {
-      "type": "stdio",
-      "command": "cmd.exe",
-      "args": ["/c", "mcp-excalidraw-server"]
-    }
-  }
-}
-```
-
-On macOS/Linux:
-
-```json
-{
-  "mcpServers": {
-    "excalidraw": {
-      "type": "stdio",
-      "command": "mcp-excalidraw-server"
-    }
-  }
-}
-```
-
-After editing `.mcp.json`, **reload Claude Code** so the MCP server connects.
-
-### 3. Canvas mechanics helper
-
-`diagram-design-ed` needs something to generate Excalidraw element JSON, take snapshots, and export `.excalidraw` files. You have two options:
-
-**Option A — `mcp-excalidraw-server` bundled skill (recommended with the local server)**
-
-If you installed `mcp-excalidraw-server`, it ships with a bundled agent skill. Install it with:
-
-```bash
-mcp-excalidraw-server install-skill
-```
-
-This drops the skill into `.claude/skills/excalidraw/` and is the easiest path.
-
-**Option B — separate `excalidraw-skill`**
-
-If you already have another `excalidraw-skill` source (e.g. `robonuggets/excalidraw-skill`), install it:
-
-```bash
-claude skill add <your-excalidraw-skill-source>
-```
-
-Either option works; you only need one.
-
-## Installation
-
-### Option A: paste this prompt to any AI agent (easiest)
-
-Copy the block below and paste it into Claude Code, Cursor, or any agent that can run shell commands and edit files. It contains deterministic rules so the AI can install and verify everything without asking you clarifying questions.
+Copy the block below and paste it into Claude Code, Cursor, or any agent that can run shell commands and edit files. It will install the skill, configure the Excalidraw MCP server, and verify everything.
 
 ```text
 Install the diagram-design-ed skill for me.
@@ -105,12 +12,12 @@ Install the diagram-design-ed skill for me.
 Run these steps in order. Stop immediately if a step fails and report the exact error.
 
 1. Pick the skills directory with user confirmation. There are only two sensible choices:
-   - **Project directory:** create/use `<current-working-directory>/.claude/skills/`
-   - **Global directory:** create/use `<your-ai-global-skills-directory>/diagram-design-ed` (for Claude Code this is usually `~/.claude/skills/`)
-   - Ask me: "Install into (1) the project skills directory at `<cwd>/.claude/skills/`, or (2) the global skills directory? Reply '1', '2', or give a custom path."
-   - Do not proceed until I have explicitly replied.
+   - Project directory: create/use `<current-working-directory>/.claude/skills/`
+   - Global directory: create/use `<your-ai-global-skills-directory>/diagram-design-ed` (for Claude Code this is usually `~/.claude/skills/`)
+   Ask me: "Install into (1) the project skills directory at `<cwd>/.claude/skills/`, or (2) the global skills directory? Reply '1', '2', or give a custom path."
+   Do not proceed until I have explicitly replied.
 
-2. Clone https://github.com/mzdz/diagram-design-ed.git into <the confirmed skills directory>/diagram-design-ed.
+2. Clone https://github.com/mzdz/diagram-design-ed.git into the confirmed skills directory under the folder name `diagram-design-ed`.
 
 3. Install the Excalidraw MCP server:
    - Check if the command `mcp-excalidraw-server` is available.
@@ -137,7 +44,11 @@ Run these steps in order. Stop immediately if a step fails and report the exact 
 Do not draw anything yet; only install and verify.
 ```
 
-### Option B: `claude skill add`
+## Manual install options
+
+If you prefer to run the commands yourself:
+
+### `claude skill add`
 
 ```bash
 claude skill add https://github.com/mzdz/diagram-design-ed.git
@@ -145,32 +56,63 @@ claude skill add https://github.com/mzdz/diagram-design-ed.git
 
 This installs the skill as `diagram-design-ed`, avoiding a name clash with the original `cathrynlavery/diagram-design`.
 
-### Option C: manual clone
+### Manual clone
 
 ```bash
 cd <your-ai-skills-directory>
 git clone https://github.com/mzdz/diagram-design-ed.git
 ```
 
-After installing, **reload your AI tool** so the skill is discovered.
+After installing, reload your AI tool so the skill is discovered.
+
+## Why this fork
+
+The original skill generates polished standalone HTML pages. We wanted:
+
+- Editable deliverables (`.excalidraw`) that humans can refine by hand.
+- Direct use of the Excalidraw MCP server for element CRUD, batching, and export.
+- PNG/SVG snapshots only when explicitly asked.
+
+## What changed
+
+| Original | This fork |
+|---|---|
+| HTML/SVG output | `.excalidraw` canvas + optional PNG/SVG |
+| Self-contained page | Collaboration-friendly Excalidraw scene |
+| SVG primitives | Excalidraw rectangles, arrows, text, zones |
+| Type reference SVG snippets | Layout intent only; redraw with Excalidraw elements |
+
+## Prerequisites
+
+Before this skill works, you need **Claude Code** (or another AI tool with skill support), **an Excalidraw MCP server**, and a way to drive the canvas mechanics.
+
+### Excalidraw MCP server
+
+This is the actual canvas backend. The skill itself does not draw; it tells the MCP server what to draw.
+
+| Flavor | Repository / install | Notes |
+|---|---|---|
+| Official app-style | [`excalidraw/excalidraw-mcp`](https://github.com/excalidraw/excalidraw-mcp) | Streams diagrams into the chat client. Can use remotely at `https://mcp.excalidraw.com` or install locally. |
+| Local canvas (community) | [`yctimlin/mcp_excalidraw`](https://github.com/yctimlin/mcp_excalidraw) or `npm install -g mcp-excalidraw-server` | Runs a canvas at `http://127.0.0.1:3000`; matches the workflow described in `SKILL.md`. |
+
+### Canvas mechanics helper
+
+`diagram-design-ed` needs something to generate Excalidraw element JSON, take snapshots, and export `.excalidraw` files. You have two options:
+
+- **Option A:** `mcp-excalidraw-server install-skill` installs the bundled skill into the global Claude Code skills directory.
+- **Option B:** Install a separate `excalidraw-skill` from your preferred source if you already have one.
 
 ## Verify everything is ready
 
-1. List skills:
-
-   ```
-   /skills
-   ```
-
-   You should see `diagram-design-ed` and either `excalidraw` / `excalidraw-skill` (depending on which mechanics helper you installed).
-
-2. Check the canvas is reachable:
+1. Run:
 
    ```bash
    mcp-excalidraw-server status
    ```
 
    You should see a healthy response with a canvas URL like `http://127.0.0.1:3000`.
+
+2. If your AI tool has a skill list command (e.g. `/skills` in Claude Code), run it and confirm `diagram-design-ed` is present.
 
 If both checks pass, you are ready.
 
@@ -184,7 +126,7 @@ The deliverable is a `.excalidraw` file (by default next to your working docs) p
 
 ## Usage flow
 
-1. Ensure the Excalidraw MCP server is connected and the mechanics helper (`excalidraw-skill` or the bundled skill) is loaded.
+1. Ensure the Excalidraw MCP server is connected and the mechanics helper is loaded.
 2. Load `diagram-design-ed`.
 3. Describe the diagram you need.
 4. The skill selects a visual type and semantic pattern.
@@ -219,8 +161,8 @@ Entry points from the original skill are preserved:
 
 | Symptom | Fix |
 |---|---|
-| Skill does not appear in `/skills` | Reload Claude Code; check that `SKILL.md` is directly under `.claude/skills/diagram-design-ed/`. |
-| "Excalidraw MCP server not found" | Confirm the server is listed in `.mcp.json` and Claude Code has reloaded after the edit. |
+| Skill does not appear in `/skills` | Reload your AI tool; check that `SKILL.md` is directly under the skills directory you chose. |
+| "Excalidraw MCP server not found" | Confirm the server is listed in `.mcp.json` and your AI tool has reloaded after the edit. |
 | Canvas commands timeout or return "canvas unreachable" | Start the canvas with `mcp-excalidraw-server start` and check `mcp-excalidraw-server status`. |
 | Drawings are not created | Verify the mechanics helper is loaded (`excalidraw-skill` or the skill installed by `mcp-excalidraw-server install-skill`). `diagram-design-ed` does not create elements by itself. |
 | Name clash with `cathrynlavery/diagram-design` | This skill installs as `diagram-design-ed`. Remove or disable the original if both are present. |
