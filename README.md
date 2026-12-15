@@ -112,6 +112,33 @@ git clone https://github.com/mzdz/diagram-design-ed.git
 
 After installing, **reload Claude Code** so the skill is discovered.
 
+### Option C: paste this prompt to any AI agent
+
+If you want the AI to do the whole setup for you, copy the block below and paste it into Claude Code (or any agent that can run shell commands and edit files). It will install the skill, configure the Excalidraw MCP server, and verify everything.
+
+```text
+Install the diagram-design-ed skill for me.
+
+Do the following steps in order. Stop and report any error exactly as written.
+
+1. Clone https://github.com/mzdz/diagram-design-ed.git into `.claude/skills/diagram-design-ed`.
+2. Make sure an Excalidraw MCP server is installed and registered:
+   - Check if `mcp-excalidraw-server` is available. If not, run `npm install -g mcp-excalidraw-server`.
+   - Add an entry named `excalidraw` to `.mcp.json`:
+     - On Windows: `{ "type": "stdio", "command": "cmd.exe", "args": ["/c", "mcp-excalidraw-server"] }`
+     - On macOS/Linux: `{ "type": "stdio", "command": "mcp-excalidraw-server" }`
+   - If `.mcp.json` does not exist, create it with `{ "mcpServers": { "excalidraw": <config above> } }`.
+3. Install the canvas mechanics helper:
+   - Option A (preferred): run `mcp-excalidraw-server install-skill` to install the bundled skill.
+   - Option B: install `excalidraw-skill` from your preferred source if you already have one.
+4. Verify the setup:
+   - Run `mcp-excalidraw-server status` and confirm the canvas is healthy.
+   - List skills with `/skills` and confirm `diagram-design-ed` and the excalidraw helper are present.
+5. Report back what was installed and whether all checks passed.
+
+Do not draw anything yet; only install and verify.
+```
+
 ## Verify everything is ready
 
 1. List skills:
