@@ -104,13 +104,14 @@ Install the diagram-design-ed skill for me.
 
 Run these steps in order. Stop immediately if a step fails and report the exact error.
 
-1. Pick the skills directory using this deterministic rule:
-   - If `.claude/skills/` exists, use it.
-   - Else if `.cursor/skills/` exists, use it.
-   - Else if `.ai/skills/` exists, use it.
-   - Else create `.claude/skills/` in the current working directory and use it.
+1. Pick the skills directory with user confirmation:
+   - Scan the current working directory for any of these existing skills directories: `.claude/skills/`, `.cursor/skills/`, `.ai/skills/`.
+   - If exactly one is found, tell me which one and ask: "Use <path> as the skills directory? (yes/no)".
+   - If multiple are found, list them and ask me to pick one.
+   - If none are found, ask me: "No existing skills directory found. Create `.claude/skills/` in the current directory, or tell me which path to use?".
+   - Do not proceed until I have explicitly confirmed or provided the directory.
 
-2. Clone https://github.com/mzdz/diagram-design-ed.git into <skills-dir>/diagram-design-ed.
+2. Clone https://github.com/mzdz/diagram-design-ed.git into <the confirmed skills directory>/diagram-design-ed.
 
 3. Install the Excalidraw MCP server:
    - Check if the command `mcp-excalidraw-server` is available.
