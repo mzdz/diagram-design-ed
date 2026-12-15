@@ -67,8 +67,12 @@ Entry points from the original skill are preserved:
 
 ## Dependencies
 
-- [Excalidraw MCP server](https://github.com/excalidraw/mcp-excalidraw-server) or equivalent
-- `excalidraw-skill` for canvas mechanics and CLI helpers
+This skill needs an Excalidraw MCP server to actually create elements on the canvas.
+
+- **Official app-style server:** [`excalidraw/excalidraw-mcp`](https://github.com/excalidraw/excalidraw-mcp) — streams diagrams into the chat client, usable remotely at `https://mcp.excalidraw.com` or installed locally.
+- **Local-canvas server:** a community MCP server that exposes a canvas at `http://127.0.0.1:3000` (e.g. `yctimlin/mcp_excalidraw`, published to npm as `mcp-excalidraw-server`, or `@airmix/mcp-excalidraw-server`).
+
+Also load the sibling **`excalidraw-skill`** for canvas mechanics and CLI helpers.
 
 ## License
 
