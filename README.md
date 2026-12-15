@@ -23,30 +23,75 @@ The original skill generates polished standalone HTML pages. We wanted:
 
 ## Prerequisites
 
-You need **three** things installed before this skill works:
+Before this skill works, you need **Claude Code**, **an Excalidraw MCP server**, and a way to drive the canvas mechanics.
 
-1. **Claude Code** with skill support.
-2. **An Excalidraw MCP server** — the actual canvas backend.
-3. **`excalidraw-skill`** — the sibling skill that handles canvas mechanics (element JSON, batching, snapshots, CLI helpers).
+### 1. Claude Code with skill support
 
-### Choose an Excalidraw MCP server
+Make sure you are using a Claude Code version that supports project skills (`.claude/skills/`).
 
-| Flavor | Repository / URL | Notes |
+### 2. An Excalidraw MCP server
+
+This is the actual canvas backend. The skill itself does not draw; it tells the MCP server what to draw.
+
+| Flavor | Repository / install | Notes |
 |---|---|---|
 | Official app-style | [`excalidraw/excalidraw-mcp`](https://github.com/excalidraw/excalidraw-mcp) | Streams diagrams into the chat client. Can use remotely at `https://mcp.excalidraw.com` or install locally. |
-| Local canvas (community) | [`yctimlin/mcp_excalidraw`](https://github.com/yctimlin/mcp_excalidraw) | Runs a canvas at `http://127.0.0.1:3000`; matches the workflow described in `SKILL.md`. Also published to npm as `mcp-excalidraw-server`. |
+| Local canvas (community) | [`yctimlin/mcp_excalidraw`](https://github.com/yctimlin/mcp_excalidraw) or `npm install -g mcp-excalidraw-server` | Runs a canvas at `http://127.0.0.1:3000`; matches the workflow described in `SKILL.md`. |
 
-Pick **one** and add it to your Claude Code MCP servers (via `.mcp.json` or `claude mcp add`).
+#### Register the MCP server in Claude Code
 
-### Install excalidraw-skill
+Add it to your `.mcp.json` (project-level) or user MCP config. Example for the local npm package on Windows:
 
-`diagram-design-ed` calls `excalidraw-skill` for canvas mechanics. Install it alongside this skill:
+```json
+{
+  "mcpServers": {
+    "excalidraw": {
+      "type": "stdio",
+      "command": "cmd.exe",
+      "args": ["/c", "mcp-excalidraw-server"]
+    }
+  }
+}
+```
+
+On macOS/Linux:
+
+```json
+{
+  "mcpServers": {
+    "excalidraw": {
+      "type": "stdio",
+      "command": "mcp-excalidraw-server"
+    }
+  }
+}
+```
+
+After editing `.mcp.json`, **reload Claude Code** so the MCP server connects.
+
+### 3. Canvas mechanics helper
+
+`diagram-design-ed` needs something to generate Excalidraw element JSON, take snapshots, and export `.excalidraw` files. You have two options:
+
+**Option A — `mcp-excalidraw-server` bundled skill (recommended with the local server)**
+
+If you installed `mcp-excalidraw-server`, it ships with a bundled agent skill. Install it with:
+
+```bash
+mcp-excalidraw-server install-skill
+```
+
+This drops the skill into `.claude/skills/excalidraw/` and is the easiest path.
+
+**Option B — separate `excalidraw-skill`**
+
+If you already have another `excalidraw-skill` source (e.g. `robonuggets/excalidraw-skill`), install it:
 
 ```bash
 claude skill add <your-excalidraw-skill-source>
 ```
 
-If you do not have a specific source, use the same repository/kit that provided your Excalidraw MCP server.
+Either option works; you only need one.
 
 ## Installation
 
@@ -67,15 +112,25 @@ git clone https://github.com/mzdz/diagram-design-ed.git
 
 After installing, **reload Claude Code** so the skill is discovered.
 
-## Verify it is loaded
+## Verify everything is ready
 
-In Claude Code, run:
+1. List skills:
 
-```
-/skills
-```
+   ```
+   /skills
+   ```
 
-You should see `diagram-design-ed` in the list. If you also see `excalidraw-skill` and your Excalidraw MCP server is connected, you are ready.
+   You should see `diagram-design-ed` and either `excalidraw` / `excalidraw-skill` (depending on which mechanics helper you installed).
+
+2. Check the canvas is reachable:
+
+   ```bash
+   mcp-excalidraw-server status
+   ```
+
+   You should see a healthy response with a canvas URL like `http://127.0.0.1:3000`.
+
+If both checks pass, you are ready.
 
 ## Quick start
 
@@ -87,16 +142,17 @@ The deliverable is a `.excalidraw` file (by default next to your working docs) p
 
 ## Usage flow
 
-1. Load `diagram-design-ed` and `excalidraw-skill`.
-2. Describe the diagram you need.
-3. The skill selects a visual type and semantic pattern.
-4. It draws zones, nodes, and arrows on the Excalidraw canvas.
-5. It runs the taste gate checklist, fixes layout, and exports.
+1. Ensure the Excalidraw MCP server is connected and the mechanics helper (`excalidraw-skill` or the bundled skill) is loaded.
+2. Load `diagram-design-ed`.
+3. Describe the diagram you need.
+4. The skill selects a visual type and semantic pattern.
+5. It draws zones, nodes, and arrows on the Excalidraw canvas.
+6. It runs the taste gate checklist, fixes layout, and exports.
 
 Entry points from the original skill are preserved:
 
 - **Style guide gate** before the first diagram in a new project.
-- **Type selector** for 45 visual types.
+- **Type selector** for 54 visual types.
 - **Semantic patterns** for behavior-driven diagrams.
 - **Taste gate checklist** before delivery.
 
@@ -104,6 +160,7 @@ Entry points from the original skill are preserved:
 
 ```
 .
+├── LICENSE                           # MIT license from upstream
 ├── SKILL.md                          # Skill instructions
 ├── README.md                         # This file
 └── references/
@@ -121,8 +178,9 @@ Entry points from the original skill are preserved:
 | Symptom | Fix |
 |---|---|
 | Skill does not appear in `/skills` | Reload Claude Code; check that `SKILL.md` is directly under `.claude/skills/diagram-design-ed/`. |
-| "Excalidraw MCP server not found" | Confirm the MCP server is running and listed in your Claude Code MCP configuration. |
-| Drawings are not created | Verify `excalidraw-skill` is also loaded; `diagram-design-ed` does not create elements by itself. |
+| "Excalidraw MCP server not found" | Confirm the server is listed in `.mcp.json` and Claude Code has reloaded after the edit. |
+| Canvas commands timeout or return "canvas unreachable" | Start the canvas with `mcp-excalidraw-server start` and check `mcp-excalidraw-server status`. |
+| Drawings are not created | Verify the mechanics helper is loaded (`excalidraw-skill` or the skill installed by `mcp-excalidraw-server install-skill`). `diagram-design-ed` does not create elements by itself. |
 | Name clash with `cathrynlavery/diagram-design` | This skill installs as `diagram-design-ed`. Remove or disable the original if both are present. |
 
 ## License
